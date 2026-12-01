@@ -1,2 +1,5 @@
-# stat301-1_Swann_Payton_Final_Project_Memo-2
-Memo showing current progress made on the STAT 301-1 Final Project 
+## Datasets
+
+Covid data taken from [Our World in Data](https://docs.owid.io/projects/etl/api/covid/)).
+
+- `covid_data.csv`
