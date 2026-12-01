@@ -21,23 +21,22 @@ from: markdown+emoji
 reference-location: margin
 citation-location: margin  
 ---
-## Quarto
+## Final Progress Memo 2
 
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+::: {.callout-tip icon=false}
+## Github Repo Link
 
-## Running Code
+[Final Project Repo Link](https://github.com/paytonswann2029-sys/stat301-1_Swann_Payton_Final_Project_Memo-2.git)
+:::
 
-When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
 
-```{r}
-1 + 1
+```{r, echo = FALSE}
+# Libraries
+
+library(dplyr)
+library(tidyverse)
+library(ggplot2)
+library(readr)
 ```
 
-You can add options to executable code like this
 
-```{r}
-#| echo: false
-2 * 2
-```
-
-The `echo: false` option disables the printing of code (only output is displayed).
