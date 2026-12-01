@@ -21,14 +21,14 @@ from: markdown+emoji
 reference-location: margin
 citation-location: margin  
 ---
+
 ## Final Progress Memo 2
 
-::: {.callout-tip icon=false}
+::: {.callout-tip icon="false"}
 ## Github Repo Link
 
 [Final Project Repo Link](https://github.com/paytonswann2029-sys/stat301-1_Swann_Payton_Final_Project_Memo-2.git)
 :::
-
 
 ```{r, echo = FALSE}
 # Libraries
@@ -39,4 +39,8 @@ library(ggplot2)
 library(readr)
 ```
 
+## Introduction to Data set
 
+The data set that I am looking is is from [Our World in Data](https://ourworldindata.org/coronavirus) called `COVID-19 Pandemic`. This data set holds 61 variables of the types: character, integer, double, and logical. After taking more time looking over the variables and how they may correlate with the each other, I am eager to find out how the COVID-19 crisis might have effected pregnancy. For example, how reproduction rates fluctuated per country, how this number may have changed after vaccines were released, how poverty rates affected access to vaccines per country and how that may have affected reproduction rates as a byproduct.
+
+## Graphs and Analyses
