@@ -1,4 +1,4 @@
 # R studio files
 .Rproj.user
 #imported data
-.csv
+data/covid_data.csv
