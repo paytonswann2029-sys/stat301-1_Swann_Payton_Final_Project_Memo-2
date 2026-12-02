@@ -6,3 +6,5 @@ This memo includes graphs and tables showing overall trend in in covid cases ove
 - `date` : the date of each observation
 - `reproduction_rate` : Real-time estimate of the effective reproduction rate (R) of COVID-19. (More Information Here)[https://github.com/crondonm/TrackingR/tree/main/Estimates-Database]
 - `diabetes_prevalence` : Diabetes prevalence (% of population aged 20 to 79) in 2017
+- `extreme_poverty` : Share of the population living in extreme poverty, most recent year available since 2010
+- `gdp_per_capita` : Gross domestic product at purchasing power parity (constant 2011 international dollars), most recent year available
