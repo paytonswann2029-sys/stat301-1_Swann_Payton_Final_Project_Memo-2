@@ -38,22 +38,6 @@ tcases
 
 # graph of reproductive rates
 
-r_rate <- new_covid_data |>
-  ggplot(aes(x = date, y = reproduction_rate, group = country)) +
-  geom_line(alpha = 0.4) +
-  facet_wrap(~continent) +
-  labs(
-    title = "Reproduction Rate Over Time",
-    subtitle = "Growth rate of Covid from 2020 to 2026",
-    x = "Year", y = "Case Count"
-  ) +
-  scale_x_date(
-    date_breaks = "1 years", date_labels = "%Y",
-    limits = as.Date(c("2020-01-01", "2023-01-01"))
-  ) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
-r_rate
-
 
 r_rate <- new_covid_data |>
   ggplot(aes(x = date, y = reproduction_rate, group = country)) +
@@ -71,6 +55,21 @@ r_rate <- new_covid_data |>
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 r_rate
 
+gdp_table <- new_covid_data |>
+  distinct(country, continent, gdp_per_capita) |> # one row per country
+  drop_na(gdp_per_capita) |>
+  mutate(
+    gdp_group = case_when(
+      gdp_per_capita < 30000 ~ "Low",
+      gdp_per_capita < 75000 ~ "Average",
+      gdp_per_capita >= 75000 ~ "Above Average"
+    ) |> factor(levels = c("Low", "Average", "Above Average"))
+  ) |>
+  count(continent, gdp_group) |>
+  pivot_wider(names_from = gdp_group, values_from = n, values_fill = 0)
+
+gdp_table
+
 d_prevalence <- new_covid_data |>
   mutate(
     diabetes_group = case_when(
@@ -79,15 +78,25 @@ d_prevalence <- new_covid_data |>
       diabetes_prevalence >= 30 ~ "Very High"
     ) |> factor(levels = c("Average", "High", "Very High"))
   ) |>
-  ggplot(aes(x = diabetes_prevalence)) +
-  geom_bar(colour = country)
+  ggplot(aes(x = diabetes_group, y = reproduction_rate)) +
+  geom_boxplot()
 d_prevalence
 
+# extreme_poverty: the percent of the countries populatoin that is considered to be in poverity
+d_poverty <- new_covid_data |>
+  mutate(
+    extreme_poverty_group = case_when(
+      extreme_poverty < 20 ~ "Low",
+      extreme_poverty < 50 ~ "Moderate",
+      extreme_poverty >= 50 ~ "High"
+    ) |> factor(levels = c("Low", "Moderate", "High"))
+  ) |>
+  ggplot(aes(x = extreme_poverty_group, y = reproduction_rate)) +
+  geom_boxplot()
+d_poverty
 
-repro_data <- new_covid_data |>
-  filter(!is.na(reproduction_rate)) |>
-  distinct(country, code, continent) |>
-  print(n = Inf)
-
-test2 <- new_covid_data |>
-  select(country, reproduction_rate)
+pov <- new_covid_data |>
+  ggplot(aes(x = date, y = extreme_poverty, group = country)) +
+  geom_line(alpha = 0.4) +
+  facet_wrap(~continent)
+pov

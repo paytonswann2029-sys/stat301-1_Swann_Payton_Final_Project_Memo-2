@@ -37,10 +37,108 @@ library(dplyr)
 library(tidyverse)
 library(ggplot2)
 library(readr)
+library(knitr)
 ```
 
 ## Introduction to Data set
 
 The data set that I am looking is is from [Our World in Data](https://ourworldindata.org/coronavirus) called `COVID-19 Pandemic`. This data set holds 61 variables of the types: character, integer, double, and logical. After taking more time looking over the variables and how they may correlate with the each other, I am eager to find out how the COVID-19 crisis might have effected pregnancy. For example, how reproduction rates fluctuated per country, how this number may have changed after vaccines were released, how poverty rates affected access to vaccines per country and how that may have affected reproduction rates as a byproduct.
 
-## Graphs and Analyses
+# Graphs and Analyses
+
+```{r, echo=FALSE}
+#adjustment
+covid_data <- read.csv("data/covid_data.csv")
+covid_data <- covid_data |>
+  mutate(
+    date = ymd(date)
+  ) |>
+  as_tibble()
+new_covid_data <- covid_data |>
+  filter(!is.na(continent), !str_detect(code, "^OWID_"), continent != "")
+```
+
+```{r, echo=FALSE}
+t_cases <- new_covid_data |>
+  ggplot(aes(x = date, y = total_cases, group = country)) +
+  geom_line(alpha = 0.4) +
+  facet_wrap(~continent) +
+  labs(
+    title = "Total Covid Cases Over Time",
+    subtitle = "Growth rate of Covid from 2020 to 2026",
+    x = "Year", y = "Case Count"
+  ) +
+  scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  scale_y_continuous(labels = scales::label_number(scale_cut = scales::cut_short_scale()))
+t_cases
+```
+
+From This graph we can see the overall growth of Covid cases each year for each continent, separated by continent. First, thing to notice is that the rise in covid cases for the majority of these countries end around 2023. This means that by this point countries were reporting no further increase in Covid cases, or they no longer chose to share any further data for this variable in the data set. Additionally there are two countries, one on North America and the other in Asia, where the maximum rise in cases for both is significantly higher than for other countries. These are likely China,the United States of America, and India having the highest populations of all countries. That being said, the sudden shift in the rise of cases for the tallest curve in China is particularly steep, jumping from 17 million to 100 million on the same line. This could be because the country submitted a sugnificant amount of the data at once shortly before they stopped sending in more information.
+
+```{r, echo=FALSE}
+r_rate <- new_covid_data |>
+  ggplot(aes(x = date, y = reproduction_rate, group = country)) +
+  geom_line(alpha = 0.4) +
+  facet_wrap(~continent) +
+  labs(
+    title = "Reproduction Rate Over Time",
+    subtitle = "Change in Reproductive Rates from 2020 to 2026",
+    x = "Year", y = "Case Count"
+  ) +
+  scale_x_date(
+    date_breaks = "1 years", date_labels = "%Y",
+    limits = as.Date(c("2020-01-01", "2023-01-01"))
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+r_rate
+```
+This graph represents the change in the reproductive rates for each country through 2020 to 2023 (many countries no longer gave information on reproductive rates after 2023) From this graph we can see that outside of some peaks, the overall change in reproductive rates stayed relatively consistent. This suprised me because, I believed with the over all growth in deaths and overfilled hospitals rooms, as well as the need to stay isolated, the decrease in population would show more over time. Conversely I also believed that there could have been a slight spike in births due to the quarantine as well, due to the need to stay indoors. This has shown to be a plausible theory in that later into the pandemic a slight peak can be seen in Africa, Asia, Europe, and South America.
+
+```{r, echo=FALSE}
+gdp_table <- new_covid_data |>
+  distinct(country, continent, gdp_per_capita) |>      # one row per country
+  drop_na(gdp_per_capita) |>
+  mutate(
+    gdp_group = case_when(
+      gdp_per_capita < 30000 ~ "Low",
+      gdp_per_capita < 75000 ~ "Average",
+      gdp_per_capita >= 75000 ~ "Above Average"
+    ) |> factor(levels = c("Low", "Average", "Above Average"))
+  ) |>
+  count(continent, gdp_group) |>
+  pivot_wider(names_from = gdp_group, values_from = n, values_fill = 0)|>
+  kable(caption = "Countries per continent by GDP group")
+gdp_table
+```
+This data set, did not show any changes in the gdp over time for any country. This was likely because this values is made to be used as a reference point for comparison to other variables in the data. This comparison will be shown through the graph below. Though I have not yet completed any calculation looking at how a particular country or continent's gdp affects other variables. I intend to delve into how a countries gdp correlates to vaccine rates, and how those vaccine rates may also correlate to reproductive rates.
+
+```{r, echo=FALSE}
+d_prevalence <- new_covid_data |>
+  mutate(
+    diabetes_group = case_when(
+      diabetes_prevalence < 15 ~ "Average",
+      diabetes_prevalence < 30 ~ "High",
+      diabetes_prevalence >= 30 ~ "Very High"
+    ) |> factor(levels = c("Average", "High", "Very High"))
+  ) |>
+  ggplot(aes(x = diabetes_group, y = reproduction_rate)) +
+  geom_boxplot() 
+d_prevalence
+```
+Here we can see 
+
+```{r, echo=FALSE}
+d_poverty <- new_covid_data |>
+  mutate(
+    extreme_poverty_group = case_when(
+      extreme_poverty < 20 ~ "Low",
+      extreme_poverty < 50 ~ "Moderate",
+      extreme_poverty >= 50 ~ "High"
+    ) |> factor(levels = c("Low", "Moderate", "High"))
+  ) |>
+  ggplot(aes(x = extreme_poverty_group, y = reproduction_rate)) +
+  geom_boxplot()
+d_poverty
+```
+This graph shows how the reproductive rates were distributed among conuntries of Low, Moderate, and High poverty rates. In this graph we can see that the reproductive were lower for countries with a higher percentage of people in poverty. This could be because countries in lower financial positions had fewer opportunities to get medical assistance. This could also be because higher income countries, were more likely to be able to follow the expectations set in place for quarantine, due to this different type of work available.
