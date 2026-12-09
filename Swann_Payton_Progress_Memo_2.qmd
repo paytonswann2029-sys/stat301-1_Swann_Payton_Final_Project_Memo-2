@@ -76,6 +76,20 @@ t_cases
 
 From This graph we can see the overall growth of Covid cases each year for each continent, separated by continent. First, thing to notice is that the rise in covid cases for the majority of these countries end around 2023. This means that by this point countries were reporting no further increase in Covid cases, or they no longer chose to share any further data for this variable in the data set. Additionally there are two countries, one on North America and the other in Asia, where the maximum rise in cases for both is significantly higher than for other countries. These are likely China,the United States of America, and India having the highest populations of all countries. That being said, the sudden shift in the rise of cases for the tallest curve in China is particularly steep, jumping from 17 million to 100 million on the same line. This could be because the country submitted a sugnificant amount of the data at once shortly before they stopped sending in more information.
 
+```{r}
+country_stats <- new_covid_data |>
+  group_by(country) |>
+  summarize(
+    total_rows = n(),
+    total_na = sum(is.na(reproduction_rate)),
+    actual_rates = sum(!is.na(reproduction_rate))
+  ) |>
+  arrange(desc(actual_rates)) |>
+  head(3)
+country_stats 
+```
+
+Despite that being the case, I my question is: how did the reproduction rates of countries with the highest amount of information available change over the course of the SARS-CoV-2 pandemic from 2020 to 2026? From the data set that I studied, I found that there were a multitude of countries that were missing rows because of a lack of dates which were used to collect the information. Thus the find the countries that I intended to study, I found the countries with the most amount of rows with the highest amount of information available pertaining to their corresponding reproduction rates.
 ```{r, echo=FALSE}
 r_rate <- new_covid_data |>
   ggplot(aes(x = date, y = reproduction_rate, group = country)) +
@@ -93,7 +107,97 @@ r_rate <- new_covid_data |>
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 r_rate
 ```
-This graph represents the change in the reproductive rates for each country through 2020 to 2023 (many countries no longer gave information on reproductive rates after 2023) From this graph we can see that outside of some peaks, the overall change in reproductive rates stayed relatively consistent. This suprised me because, I believed with the over all growth in deaths and overfilled hospitals rooms, as well as the need to stay isolated, the decrease in population would show more over time. Conversely I also believed that there could have been a slight spike in births due to the quarantine as well, due to the need to stay indoors. This has shown to be a plausible theory in that later into the pandemic a slight peak can be seen in Africa, Asia, Europe, and South America.
+
+  To start of on a wider scale, looking at the change of reproduction rates of each country over 2020 to 2023 separated by each continent, I can see that the reproduction rate appeared to change relatively constant throughout this period of time. However, because the amount of reproduction rate information available from each country differed greatly, I did not find this scale of information to be unreliable. Thus cutting this information down to the countries shown in the table above
+
+```{r}
+new_case_rate <- country_stats|>
+  left_join(new_covid_data, by = "country") |>
+  ggplot(aes(x = date, y = new_cases)) +
+  geom_line()
+new_case_rate
+```
+
+```{r, echo=FALSE}
+r_rate <- new_covid_data |>
+  ggplot(aes(x = date, y = reproduction_rate, group = country)) +
+  geom_line(alpha = 0.4) +
+  facet_wrap(~continent) +
+  labs(
+    title = "Reproduction Rate Over Time",
+    subtitle = "Change in Reproductive Rates from 2020 to 2026",
+    x = "Year", y = "Case Count"
+  ) +
+  scale_x_date(
+    date_breaks = "1 years", date_labels = "%Y",
+    limits = as.Date(c("2020-01-01", "2023-01-01"))
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+r_rate
+```
+
+```{r, echo=FALSE}
+country_stats |>
+  left_join(new_covid_data, by = "country") |>
+  group_by(country) |>
+  mutate(
+    new_cases = lead(new_cases, n = 1)
+  ) |>
+  ggplot(aes(x = date, group = country)) +
+  geom_line(aes(y = new_cases, color = "New Cases"),
+            linewidth = .1, alpha = 1) +
+  geom_line(aes(y = reproduction_rate * 1000000,
+                color = "Reproduction Rate"),
+            linewidth = .1, alpha = 1) +
+  facet_wrap(~country) +
+  scale_x_date(
+    date_breaks = "1 years",
+    date_labels = "%Y",
+    limits = as.Date(c("2021-01-01", "2023-01-01"))
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  scale_y_continuous(
+    name = "New Cases",
+    sec.axis = sec_axis(
+      ~ . / 1000000,
+      name = "Reproduction Rate"
+    ),
+    labels = scales::label_number(
+      scale_cut = scales::cut_short_scale()
+    ),
+    limits = c(0, 2000000)
+  )
+country_stats
+```
+
+  Because the theoretical results of reproduction rates can only be shown at a later date than the new cases, this graph depicts the reproduction rates of China, Japan, and South Korea during 2021-2023, with the information for the amount of new cases each day 1 behind. This is the two countries follow a relatively similar pattern, that could point towards a positive correlation between these two variables.
+  
+  That being said, while looking at these three graphs, it appears that the reproduction rate stayed relatively constant during this span of time for Chine and Japan, while the number of new cases each day changed drastically between the years 2022 and 2023 for these two countries. On the other hand 
+
+```{r, echo=FALSE}
+covid_rrate <- new_covid_data |>
+  mutate(
+    new_cases = lag(new_cases, n = 2)
+  ) |>
+  ggplot(aes(x = date, group = country)) +
+  geom_line(aes(y = new_cases, color = "New Cases"), linewidth = .1, alpha = .6 ) +
+  geom_line(aes(y = reproduction_rate*1000000, color  = "Reproduction Rate"), linewidth = .1, alpha = .6)+
+  facet_wrap(~continent)+
+  scale_x_date(
+    date_breaks = "1 years", date_labels = "%Y",
+    limits = as.Date(c("2020-01-01", "2023-01-01"))
+  )  +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  scale_y_continuous(name = "New Cases", sec.axis = sec_axis(
+    ~ . / 1000000,name = "Reproduction Rate"),labels = scales::label_number(
+    scale_cut = scales::cut_short_scale()), limits = c(0, 2000000))
+covid_rrate
+```
+
+
+  This graph represents the change in the reproductive rates for each country through 2020 to 2023 (many countries no longer gave information on reproductive rates after 2023) From this graph we can see that outside of some peaks, the overall change in reproductive rates stayed relatively consistent. This suprised me because, I believed with the over all growth in deaths and overfilled hospitals rooms, as well as the need to stay isolated, the decrease in population would show more over time. Conversely I also believed that there could have been a slight spike in births due to the quarantine as well, due to the need to an increase in free time due to the required quarantine. This has shown to be a plausible theory in that later into the pandemic a slight peak can be seen in Africa, Asia, Europe, and South America. However, because these spikes in data are still relatively consistent in size the others within that continent. I need to look into further details.
+
+
 
 ```{r, echo=FALSE}
 gdp_table <- new_covid_data |>
@@ -111,7 +215,7 @@ gdp_table <- new_covid_data |>
   kable(caption = "Countries per continent by GDP group")
 gdp_table
 ```
-This data set, did not show any changes in the gdp over time for any country. This was likely because this values is made to be used as a reference point for comparison to other variables in the data. This comparison will be shown through the graph below. Though I have not yet completed any calculation looking at how a particular country or continent's gdp affects other variables. I intend to delve into how a countries gdp correlates to vaccine rates, and how those vaccine rates may also correlate to reproductive rates.
+  This data set, did not show any changes in the gdp over time for any country. This was likely because this values is made to be used as a reference point for comparison to other variables in the data. This comparison will be shown through the graph below. Though I have not yet completed any calculation looking at how a particular country or continent's gdp affects other variables. I intend to delve into how a countries gdp correlates to vaccine rates, and how those vaccine rates may also correlate to reproductive rates.
 
 ```{r, echo=FALSE}
 d_prevalence <- new_covid_data |>
