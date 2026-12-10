@@ -12,23 +12,25 @@ covid_data <- covid_data |>
   as_tibble()
 
 
-
-covid_rrate <- new_covid_data |>
+covid_rrate <- covid_data |>
   mutate(
     new_cases = lag(new_cases, n = 2)
   ) |>
   ggplot(aes(x = date, group = country)) +
-  geom_line(aes(y = new_cases, color = "New Cases"), linewidth = .1, alpha = .6 ) +
-  geom_line(aes(y = reproduction_rate*1000000, color  = "Reproduction Rate"), linewidth = .1, alpha = .6)+
-  facet_wrap(~continent)+
+  geom_line(aes(y = new_cases, color = "New Cases"), linewidth = .1, alpha = .4) +
+  geom_line(aes(y = reproduction_rate * 1000000, color = "Reproduction Rate"), linewidth = .1, alpha = .4) +
+  facet_wrap(~continent) +
   scale_x_date(
     date_breaks = "1 years", date_labels = "%Y",
     limits = as.Date(c("2020-01-01", "2023-01-01"))
-  )  +
+  ) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
   scale_y_continuous(name = "New Cases", sec.axis = sec_axis(
-    ~ . / 1000000,name = "Reproduction Rate"),labels = scales::label_number(
-    scale_cut = scales::cut_short_scale()), limits = c(0, 2000000))
+    ~ . / 1000000,
+    name = "Reproduction Rate"
+  ), labels = scales::label_number(
+    scale_cut = scales::cut_short_scale()
+  ), limits = c(0, 2000000))
 covid_rrate
 
 # find and remove aggregate rows aggregate information
@@ -57,6 +59,7 @@ t_cases <- new_covid_data |>
   scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 t_cases
+
 
 # graph of reproductive rates
 
@@ -123,13 +126,59 @@ pov <- new_covid_data |>
   facet_wrap(~continent)
 pov
 
-# Countries with the most missingness
-least <- new_covid_data |>
-  group_by(country)|>
+# Countries with the least missingness
+country_stats <- new_covid_data |>
+  group_by(country) |>
   summarize(
-    total_na = sum(is.na(reproduction_rate))
-  )|>
-  arrange(total_na)
-  head(3)|>
+    total_rows = n(),
+    total_na = sum(is.na(reproduction_rate)),
+    actual_rates = sum(!is.na(reproduction_rate))
+  ) |>
+  arrange(desc(actual_rates)) |>
+  head(3)
+country_stats
+
+country_stats |>
+  left_join(new_covid_data, by = "country") |>
+  group_by(country) |>
+  mutate(
+    new_cases = lag(new_cases, n = 2)
+  ) |>
+  ggplot(aes(x = date, group = country)) +
+  geom_line(aes(y = new_cases, color = "New Cases"),
+    linewidth = .1, alpha = 1
+  ) +
+  geom_line(
+    aes(
+      y = reproduction_rate * 1000000,
+      color = "Reproduction Rate"
+    ),
+    linewidth = .1, alpha = 1
+  ) +
+  facet_wrap(~country) +
+  scale_x_date(
+    date_breaks = "1 years",
+    date_labels = "%Y",
+    limits = as.Date(c("2020-01-01", "2023-01-01"))
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  scale_y_continuous(
+    name = "New Cases",
+    sec.axis = sec_axis(
+      ~ . / 1000000,
+      name = "Reproduction Rate"
+    ),
+    labels = scales::label_number(
+      scale_cut = scales::cut_short_scale()
+    ),
+    limits = c(0, 2000000)
+  )
+country_stats
+
+scale_x_date(
+  date_breaks = "1 years", date_labels = "%Y",
+  limits = as.Date(c("2020-01-01", "2023-01-01"))
+) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) |>
   kable(caption = "Countries with the most NA values")
 least_miss
