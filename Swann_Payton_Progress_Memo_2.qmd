@@ -46,7 +46,7 @@ library(rnaturalearth)
 
 The data set that I am looking is is from [Our World in Data](https://ourworldindata.org/coronavirus) called `COVID-19 Pandemic`. This data set holds 61 variables of the types: character, integer, double, and logical. After taking more time looking over the variables and how they may correlate with the each other, I am eager to find out how the COVID-19 crisis might have effected the growth/spread of the virus on average per person (ie. the reproduction rate). For example, how have reproduction rates fluctuated per country, and how could poverty rates, and country wide gdp per capitas correlate.
 
-# Graphs and Analyses
+# Introduction to Research Topic
 
 ```{r, echo=FALSE}
 #adjustment
@@ -61,7 +61,7 @@ new_covid_data <- covid_data |>
 ```
 
 ```{r, echo=FALSE}
-#| label: tbl-total-cases
+#| label: fig-total-cases
 #| fig-cap: "Total Covid Cases Over Time"
 t_cases <- new_covid_data |>
   ggplot(aes(x = date, y = total_cases, group = country)) +
@@ -78,7 +78,7 @@ t_cases <- new_covid_data |>
 t_cases
 ```
 
-  As an introduction to this data set, we can look at the total amount of covid cases over time since the beginning of the Sars Cov 2 pandemic (@tbl-total-cases). From This graph we can see the overall growth of Covid cases each year for each continent, separated by continent. First, thing to notice is that the rise in covid cases for the majority of these countries end around 2023. This means that by this point countries were reporting no further increase in Covid cases, or they no longer chose to share any further data for this variable in the data set. Additionally there are two countries, one on North America and the other in Asia, where the maximum rise in cases for both is significantly higher than for other countries. These are likely China,the United States of America, and India having the highest populations of all countries. That being said, the sudden shift in the rise of cases for the tallest curve in China is particularly steep, jumping from 17 million to 100 million on the same line. This could be because the country submitted a significant amount of the data at once shortly before they stopped sending in more information.
+  As an introduction to this data set, we can look at the total amount of covid cases over time since the beginning of the Sars Cov 2 pandemic (@fig-total-cases). From This graph we can see the overall growth of Covid cases each year for each continent, separated by continent. First, thing to notice is that the rise in covid cases for the majority of these countries end around 2023. This means that by this point countries were reporting no further increase in Covid cases, or they no longer chose to share any further data for this variable in the data set. Additionally there are two countries, one on North America and the other in Asia, where the maximum rise in cases for both is significantly higher than for other countries. These are likely China,the United States of America, and India having the highest populations of all countries. That being said, the sudden shift in the rise of cases for the tallest curve in China is particularly steep, jumping from 17 million to 100 million on the same line. This could be because the country submitted a significant amount of the data at once shortly before they stopped sending in more information.
   
 ```{r, echo=FALSE}
 #| label: fig-rr-dist
@@ -158,6 +158,7 @@ ggplot(world_data) +
 
 ```
 
+## Reproduction Rates Separated by Continent
 
 ```{r, echo=FALSE}
 #| label: tbl-most-rr
@@ -181,6 +182,8 @@ country_stats|>
         ))
 ```
   Looking at @fig-rr-per-country and @tbl-most-rr above, I can now narrow down my countries of interest to China, South Korea, and Japan because these three countries provided that most data within the reproduction rates category, thus, producing the most reliable results.
+  
+## Reproduction Rate Focus on China, Japan, and South Korea
 
 ```{r, echo=FALSE}
 #| label: fig-repror
@@ -217,9 +220,11 @@ country_stats |>
   )
 ```
 
-  Because the theoretical results of reproduction rates can only be shown at a later date than the new cases, @fig-repror depicts the reproduction rates of China, Japan, and South Korea during 2021-2023, with the information for the amount of new cases each day 1 behind. This is the two countries follow a relatively similar pattern, that could point towards a positive correlation between these two variables.
+  Because the theoretical results of reproduction rates can only be shown at a later date than the number of new cases at that date, @fig-repror depicts the reproduction rates of China, Japan, and South Korea during 2021-2023, with the information for the amount of new cases each day 1 behind. This is the two countries follow a relatively similar pattern, that could point towards a positive correlation between these two variables.
 
-  That being said, while looking at these three graphs, it appears that the reproduction rate stayed relatively constant during this span of time for Chine and Japan, despite the number of new cases each day changed drastically between the years 2022 and 2023 for these two countries. On the other hand, Korea appears to show a larger change in reproduction rates during and following the spike in new cases shortly after the beginning of 2022. Though a causal relationship can not be proven with this information, the graph does show that there could be a positive correlation between these two events (thought with the difference in size being mininal, the correlation may still be weak).
+  That being said, while looking at these the three graphs in @fig-repror, it appears that the reproduction rate stayed relatively constant during this span of time for China and Japan, despite the number of new cases each day changed drastically between the years 2022 and 2023 for these two countries. On the other hand, Korea appears to show a larger change in reproduction rates during and following the spike in new cases shortly after the beginning of 2022. Though a causal relationship can not be proven with this information, the graph does show that there could be a positive correlation between these two events (thought with the difference in size being mininal, the correlation may still be weak).
+  
+# Correlation with GDP Per Capita
 
 ```{r, echo=FALSE}
 #| label: tbl-gdp-stats
@@ -244,6 +249,7 @@ gdp_num
 
   While @tbl-gdp-stats set, did not show any changes in the gdp over time for any country, we can see the average gdp per capita for countries with that were labeled as `Low`: a gdp lower than 30,000, `Medium`: a gdp between 30,000 and 75,000, and `Above Average`: a gdp higher than 75,000. This change in the observation collection process was likely because this column is intended to be used as a reference point when compared to other variables in the data set. This comparison will be shown through the tables below. 
 
+## Correlation with GDP Per Capita as well as Poverty Ratings
 ```{r, echo=FALSE}
 #| label: tbl-gdp-rating
 #| tbl-cap: "GDP Rating for China, South Korea, and Japan"
