@@ -2,6 +2,8 @@ library(tidyverse)
 library(readr)
 library(knitr)
 library(dplyr)
+library(sf)
+library(rnaturalearth)
 covid_data <- read.csv("data/covid_data.csv")
 
 # change date to date time and convert to tibble
@@ -182,3 +184,77 @@ scale_x_date(
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) |>
   kable(caption = "Countries with the most NA values")
 least_miss
+
+# map based on available rr values
+world <- ne_countries(
+  scale = "medium",
+  returnclass = "sf"
+)
+
+countries_maps <- new_covid_data |>
+  group_by(country) |>
+  summarise(
+    total_observations = sum(!is.na(reproduction_rate))
+  )
+
+countries_maps <- countries_maps |>
+  mutate(
+    country = recode(
+      country,
+      "United States" = "United States of America"
+    )
+  )
+
+world_data <- world |>
+  left_join(countries_maps, by = c("name" = "country"))
+
+ggplot(world_data) +
+  geom_sf(aes(fill = total_observations), color = "white") +
+  scale_fill_viridis_c(
+    name = "Number of Observations",
+    na.value = "gray90"
+  ) +
+  labs(
+    title = "Number of COVID-19 Reproduction Rate Observations by Country"
+  ) +
+  theme_minimal()
+
+gdp_table <- new_covid_data |>
+  distinct(country, continent, gdp_per_capita) |> # one row per country
+  drop_na(gdp_per_capita) |>
+  mutate(
+    gdp_group = case_when(
+      gdp_per_capita < 30000 ~ "Low",
+      gdp_per_capita < 75000 ~ "Average",
+      gdp_per_capita >= 75000 ~ "Above Average"
+    ) |> factor(levels = c("Low", "Average", "Above Average"))
+  )
+
+colnames(gdp_table)
+gdp_table |>
+  select(country, gdp_group) |>
+  head()
+
+country_stats <- country_stats |>
+  left_join(
+    gdp_table |> select(country, gdp_group),
+    by = "country"
+  )
+colnames(country_stats)
+
+country_stats <- country_stats |>
+  left_join(
+    gdp_table |> select(country, gdp_group),
+    by = "country"
+  )
+country_stats |>
+  kable(
+    caption = "Countries with the Most Data on Reproduction Rates",
+    col.names = c(
+      "Country",
+      "Total Rows",
+      "Missing Reproduction Rates",
+      "Rows with Reproduction Information",
+      "GDP Category"
+    )
+  )
