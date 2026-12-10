@@ -1,0 +1,64 @@
+---
+title: "Reproduction Rates Throughout Covid 19 Executive Summary"
+subtitle: "Correlation between Reproduction Rates and Other Factors on a Country Wide Scale"
+author: "Payton Swann"
+pagetitle: "FP Payton Swann"
+date: Dec 1, 2026
+
+format:
+  html:
+    toc: true
+    toc-depth: 4
+    toc-location: left
+    embed-resources: true
+    code-fold: false
+    link-external-newwindow: true
+
+execute:
+  warning: false
+
+from: markdown+emoji
+reference-location: margin
+citation-location: margin  
+---
+
+# Executive Summary
+
+::: {.callout-tip icon="false"}
+## Github Repo Link
+
+[Final Project Repo Link](https://github.com/paytonswann2029-sys/stat301-1_Swann_Payton_Final_Project_Memo-2.git)
+:::
+
+
+## Purpose of the Analysis
+
+The purpose of my project was to analyze COVID 19 data from the years 2020-2026 through the [Our World in Data](https://ourworldindata.org/coronavirus). [^1] I focused on reproduction rates starting from a wide scale, looking at the trends in reproductive rate data through on a world wide scale, then at a country wide scale, chose three countries (China, Japan, and South Korea) and compared that data to their corresponding GDP and Poverty Rates
+
+## Data and Methodology
+
+ There was little cleaning to do, so I analyzed this data by first changing all observations in the date column into date-time objects and creating a new table that did not include all of the aggregated data, so that the information that was used for most graphs and tables did not include repeated data, or rows that did not effectively represent countries throughout the world (averages of certain countries data, averages of world wide data). Afterwards, I found the countries that I decided to focus on by choosing those with the most amount of information (least amount of missing values) and completed my EDA from there.
+ 
+## Key Findings
+
+The analysis revealed several important findings:
+
+- Reproduction Rates: The reproduction rates throughout the world, and on a smaller scale throughout China, Japan, and South Korea appeared constant through the span of time of interest.
+
+- Country Comparisons: The countries that provided the most data were China, Japan, and South Korea with with China having the highest number of observations available 
+
+- Economic Factors: All three of the countries of interest shared the same poverty rating (as in all had a comparably low percentage of those in poverty in comparison to the rest of the world). However, by the metrics shown in my HTML, China had a Low HDP in comparison to some other countries (specifically Japan and South Korea).
+
+## Implications
+
+Various economic factors for each country showed to have little to no correlation to the countries corresponding reproduction rates for each country throughout the pandemic.
+
+## Limitations
+
+There was a large amount of missingness that could not be filled. Various countries started collecting data for different categories on different dates. Conversely, many countries stopped submitting data for some categories at differing dates as well. Additionally, some countries simply lacked rows, and thus a considerable number of variables and observations. Overall due to the missing data (resulting from many confounding variables), that which is collected from countries with considerable amounts of observations skews the data from which my conclusion is made.
+
+## Conclusion
+
+From the information that can be taken form the World Data COVID 19 data set, I found that there does not seem to be any strong correlations between the reproductive rates of each country and the pandemic as a whole. Over time on a graph there seem to be no upward nor downward trends, nor were there any considerable differences in the overall in the numerical reproductive rate trends, despite the small the differing GDPs in each country (even given the consistent poverty rates)
+
+[^1]: Roser, M., & Ritchie, H. (2020). Coronavirus disease (COVID-19). Our World in Data, 1(1). https://ourworldindata.org/coronavirus
